@@ -35,8 +35,8 @@
 [data-theme="sunset"]{--bg:#1A0E0A;--bg2:#3A1C14;--bg3:#4a2a1c;--accent:#f9a470;--accent-hover:#ffb88a;--accent-glow:rgba(249,164,112,0.25);--accent-bg:rgba(249,164,112,0.08);--border:rgba(255,255,255,0.08);--border-subtle:rgba(255,255,255,0.05);--text:#FFF0E0;--text-secondary:#e0d0c0;--text-muted:#b0a090;--text-dim:#807060;--bg-card:rgba(255,255,255,0.02);--cta:#ef9770}
 [data-theme="clouds"]{--bg:#0C1828;--bg2:#182858;--bg3:#243870;--accent:#abc4ff;--accent-hover:#c4d8ff;--accent-glow:rgba(171,196,255,0.25);--accent-bg:rgba(171,196,255,0.08);--border:rgba(255,255,255,0.08);--border-subtle:rgba(255,255,255,0.05);--text:#edf2fb;--text-secondary:#c8d8f0;--text-muted:#8a9ab0;--text-dim:#5a6a80;--bg-card:rgba(255,255,255,0.02);--cta:#c1d3fe}
 *{margin:0;padding:0;box-sizing:border-box}
-html{font-size:16px;scroll-behavior:smooth}
-body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;transition:background .3s ease,color .3s ease;font-feature-settings:'cv01','ss03'}
+html{font-size:16px;scroll-behavior:smooth;overflow-y:auto;overflow-x:clip}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;overflow-x:clip;overflow-y:auto;height:auto;transition:background .3s ease,color .3s ease;font-feature-settings:'cv01','ss03'}
 ::selection{background:var(--accent);color:#fff}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
@@ -323,7 +323,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
   </div>
   <div class="slide-container">
     <div class="slide-bg" id="slideBg">
-      <img src="" alt="" id="slideBgImg">
+      <img src="images/firstdaynewpeople.jpg" alt="" id="slideBgImg">
     </div>
     <div class="slide-content">
       <div class="slide-question-box">
@@ -427,6 +427,11 @@ function initLibrary(){
   window.localImageMap = {};
   Object.keys(mappingLookup).forEach(function(slug){
     if(mappingLookup[slug]) window.localImageMap[slug] = {'0': mappingLookup[slug]};
+  });
+  // Normalise keys so hyphenated/spacey slugs still resolve
+  Object.keys(window.localImageMap).forEach(function(k){
+    var n = k.toLowerCase().replace(/[^a-z0-9]/g,'');
+    if(n !== k && !window.localImageMap[n]) window.localImageMap[n] = window.localImageMap[k];
   });
 
   for(var i=0;i<window.lessonData.length;i++){
@@ -697,7 +702,8 @@ function getTopicTheme(slug){
   return topicThemeMap[slug];
 }
 function getQuestionImage(question, topicSlug, questionIndex){
-  // Try topic-specific Pixabay CDN image first
+  topicSlug = String(topicSlug||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  // Try the topic image from the local map first
   var topicMap = (window.localImageMap && window.localImageMap[topicSlug]) || null;
   if (topicMap) {
     var byIdx = topicMap[String(questionIndex)];
@@ -706,8 +712,9 @@ function getQuestionImage(question, topicSlug, questionIndex){
     var keys = Object.keys(topicMap);
     if (keys.length) return topicMap[keys[questionIndex % keys.length]];
   }
-  // Final fallback: generic Pixabay photo
-  return 'https://images.pexels.com/photos/7972540/pexels-photo-7972540.jpeg?auto=compress&cs=tysrgb&w=1280';
+  // Final fallback: local cover for this topic
+  var n = String(topicSlug||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  return 'images/' + (n || 'firstdaynewpeople') + '.jpg';
 }
 
 // Slide backgrounds: one cover image per topic (built from mapping-data.json
@@ -812,7 +819,7 @@ function renderSlide(keepAnswers){
   hideAnswers();
 
   // Apply per-topic random color theme — unless the reader picked a theme themselves
-  var slug = currentTopicObj ? (currentTopicObj.slug||'') : currentTopic.toLowerCase().replace(/[^a-z0-9]/g,'');
+  var slug = String(currentTopicObj ? (currentTopicObj.slug||'') : currentTopic).toLowerCase().replace(/[^a-z0-9]/g,'');
   if(!window.__seUserTheme){
     var theme = getTopicTheme(slug);
     document.documentElement.style.setProperty('--bg', theme.bg);
