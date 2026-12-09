@@ -243,6 +243,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
 .hidden{display:none!important}
 
 /* (removed dead CSS for .slide-visuals / .deck-img-toggle / .deck-counter-v — no such markup) */
+.possible-prompts{margin-top:.9rem;padding-top:.75rem;border-top:1px solid rgba(255,255,255,.12)}
+.possible-prompts h4{margin:0 0 .25rem;font-size:.85rem}
+.possible-prompts .answer-hint{font-size:.75rem;opacity:.7;margin-bottom:.4rem}
 </style>
 </head>
 <body>
@@ -591,13 +594,35 @@ window.toggleAnswers=function(){
   var _swap2 = function(s){ return _us2 ? _toUS(s) : s; };
   var _qVocab2=(q.vocab||[]).map(function(v){ return {word:_swap2(v.word),pos:v.pos||'',definition:_swap2(v.definition||''),example:_swap2(v.example||'')}; });
   var list=(q.possibleAnswers||[]).map(function(a){return _swap2(a);});
+  var isFullSentence = function(s){
+    s = String(s || '').trim();
+    return /[.!?["')]?$/.test(s) && s.split(/\s+/).length >= 8;
+  };
+  var fullAnswers = [], promptAnswers = [];
+  list.forEach(function(a){ (isFullSentence(a) ? fullAnswers : promptAnswers).push(a); });
   var ul=document.getElementById('answersList');
   ul.innerHTML='';
-  for(var i=0;i<list.length;i++){
+  fullAnswers.forEach(function(a){
     var li=document.createElement('li');
-    li.innerHTML=wrapVocab(list[i],_qVocab2);
+    li.innerHTML=wrapVocab(a,_qVocab2);
     ul.appendChild(li);
+  });
+  var block=document.getElementById('possiblePromptsBlock');
+  if(!block){
+    block=document.createElement('div');
+    block.id='possiblePromptsBlock';
+    block.className='possible-prompts';
+    block.innerHTML='<h4>Possible prompts</h4><div class="answer-hint">Use these to start your own answer.</div><ul id="promptsList"></ul>';
+    ul.insertAdjacentElement('afterend', block);
   }
+  var pl=document.getElementById('promptsList');
+  pl.innerHTML='';
+  promptAnswers.forEach(function(a){
+    var li=document.createElement('li');
+    li.innerHTML=wrapVocab(a,_qVocab2);
+    pl.appendChild(li);
+  });
+  block.style.display = promptAnswers.length ? '' : 'none';
   var ca=document.getElementById('creativeAnswer');
   if(ca){
     var cav=_swap2(q.creativeAnswer||'');
