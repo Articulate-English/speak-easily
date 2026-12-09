@@ -246,6 +246,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
 .possible-prompts{margin-top:.9rem;padding-top:.75rem;border-top:1px solid rgba(255,255,255,.12)}
 .possible-prompts h4{margin:0 0 .25rem;font-size:.85rem}
 .possible-prompts .answer-hint{font-size:.75rem;opacity:.7;margin-bottom:.4rem}
+.nav-help-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--text);border-radius:999px;padding:6px 12px;font:inherit;font-size:.8rem;cursor:pointer}
+.nav-help-btn:hover{background:rgba(255,255,255,.16)}
+.vocab-label{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin:12px 0 2px}
+.help-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.help-btn{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 11px;font-size:.78rem}
 </style>
 </head>
 <body>
@@ -260,6 +265,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
         <span class="dot" id="themeDot" style="background:var(--accent)"></span>
         <span id="themeName">Theme</span>
       </button>
+      <button class="nav-help-btn" onclick="openHelp()">&#10064; Help</button>
     </div>
   <a href="#lessons" class="nav-cta">Start Speaking</a>
 </div>
@@ -334,6 +340,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:
         <div class="slide-question" id="slideQuestion">Question goes here</div>
         <div class="go-deeper"><span class="go-deeper-label">&#10022; Go deeper</span><span id="slideGoDeeper"></span></div>
         <div class="keep-talking"><span class="go-deeper-label">Keep talking</span><ul id="followUpList"></ul></div>
+        <div class="vocab-label">Try use these words!</div>
         <div class="vocab-row" id="slideVocabRow"></div>
         <div class="answers-card" id="answersCard"><h4>Possible answers</h4><ul id="answersList"></ul><div class="creative-answer" id="creativeAnswer"></div></div>
       </div>
@@ -584,6 +591,9 @@ window.hideAnswers=function(){
   if(card) card.classList.remove('show');
   hideVocabTip();
 };
+
+window.openHelp = function(){ var m=document.getElementById('helpModal'); if(m) m.classList.add('open'); };
+window.closeHelp = function(){ var m=document.getElementById('helpModal'); if(m) m.classList.remove('open'); };
 
 window.toggleAnswers=function(){
   var card=document.getElementById('answersCard');
@@ -914,6 +924,35 @@ document.addEventListener("keydown",function(e){
 });
 })();
 </script>
+
+<div class="buy-modal" id="helpModal" onclick="if(event.target===this)closeHelp()">
+  <div class="buy-modal-card wide">
+    <div class="list-head">
+      <h3>How to use this deck</h3>
+      <button class="btn-close" onclick="closeHelp()">Close</button>
+    </div>
+    <div class="help-buttons">
+      <span class="help-btn">Questions</span>
+      <span class="help-btn">Reveal possible answers</span>
+      <span class="help-btn">Next / Previous</span>
+      <span class="help-btn">UK / US</span>
+      <span class="help-btn">Share topic</span>
+      <span class="help-btn">Back</span>
+    </div>
+    <div class="help-copy">
+      <p>This deck helps you speak about one topic. Use it for a lesson, a pair activity or solo practice.</p>
+      <ol>
+        <li>Open a topic from the library. The deck starts on the first question.</li>
+        <li>Tap <b>Questions</b> to see every question and its follow-ups.</li>
+        <li>Use the on-screen arrows or the left/right arrow keys to move between questions.</li>
+        <li>Read the question. Use the words above the chips to help you answer.</li>
+        <li>Answer in a full sentence, then tap <b>Reveal possible answers</b> for a model answer.</li>
+        <li>Tap <b>UK / US</b> to switch spelling, <b>Share topic</b> to share the deck, and <b>Back</b> to return to the library.</li>
+      </ol>
+      <p>Tip: in a pair activity, one student asks and the other answers, then swap.</p>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
