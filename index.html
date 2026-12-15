@@ -433,10 +433,19 @@ function initLibrary(){
       });
     }
   } catch(e) {}
-  // Speak Easily: every topic gets its cover image as the slide background.
+  // Speak Easily: each topic gets its cover plus up to 12 per-question images.
   window.localImageMap = {};
+  var mappingBySlug = {};
+  mappingData.forEach(function(item){ if(item.id) mappingBySlug[item.id] = item; });
   Object.keys(mappingLookup).forEach(function(slug){
-    if(mappingLookup[slug]) window.localImageMap[slug] = {'0': mappingLookup[slug]};
+    var item = mappingBySlug[slug];
+    if (item && item.images && item.images.length) {
+      var byIdx = {};
+      item.images.forEach(function(u, i){ byIdx[String(i)] = u; });
+      window.localImageMap[slug] = byIdx;
+    } else if (mappingLookup[slug]) {
+      window.localImageMap[slug] = {'0': mappingLookup[slug]};
+    }
   });
   // Normalise keys so hyphenated/spacey slugs still resolve
   Object.keys(window.localImageMap).forEach(function(k){
@@ -752,8 +761,8 @@ function getQuestionImage(question, topicSlug, questionIndex){
   return 'images/' + (n || 'firstdaynewpeople') + '.jpg';
 }
 
-// Slide backgrounds: one cover image per topic (built from mapping-data.json
-// in initLibrary, so it waits for the same fetch as the library cards).
+// Slide backgrounds: one image per question, built from mapping-data.json
+// in initLibrary, so it waits for the same fetch as the library cards.
 window.localImageMap = {};
 
 // Vocab highlighting. Single-pass wrap: a sequential wrap re-scans its own
@@ -866,7 +875,7 @@ function renderSlide(keepAnswers){
     document.documentElement.style.setProperty('--bg3', theme.panel);
   }
 
-  // Topic cover from mapping-data.json, otherwise the shared fallback photo
+  // Per-question image from mapping-data.json, otherwise the shared fallback photo
   var localImg = (window.localImageMap[slug] && window.localImageMap[slug][String(currentIndex)]);
   var imgUrl = localImg || getQuestionImage(q.original, slug, currentIndex);
   var bgImg = document.getElementById('slideBgImg');
